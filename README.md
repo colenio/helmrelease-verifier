@@ -107,7 +107,13 @@ uv run pytest --html=pytest-report.html --self-contained-html
 
 Ready-to-copy examples:
 
-- GitHub Actions: `.github/workflows/verify-helmreleases.yml`
+- GitHub Actions: `examples/github-actions/verify-helmreleases.yml`
 - Azure DevOps Pipelines: `examples/azure-pipelines/verify-helmreleases.yml`
 
 Both examples publish the dynamic pytest HTML report as build artifact and fail the job when one or more HelmReleases fail verification.
+Both examples intentionally use `uv` for consistent developer and CI behavior; PyPI publishing is handled by the release workflow.
+
+Repository workflows:
+
+- CI: `.github/workflows/ci.yml`
+- Release to PyPI (tag-triggered): `.github/workflows/release.yml`

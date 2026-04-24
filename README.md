@@ -2,6 +2,24 @@
 
 Small Python CLI to verify Flux HelmRelease deployments via the Kubernetes API and publish JUnit-compatible results.
 
+## Install
+
+Install from PyPI (recommended for consumers):
+
+```bash
+pip install helmrelease-verifier
+```
+
+Run without installing globally:
+
+```bash
+uvx helmrelease-verifier --help
+```
+
+```bash
+pipx run helmrelease-verifier --help
+```
+
 ## Local Run
 
 Prerequisites:
@@ -89,6 +107,21 @@ Using pipx (from repo checkout):
 pipx run --spec . helmrelease-verifier -h
 ```
 
+## Smoke Test
+
+Quick post-install check (no cluster calls):
+
+```bash
+uvx helmrelease-verifier --help
+uvx helmrelease-verifier verify --help
+```
+
+If you already have kube context configured, a simple runtime check is:
+
+```bash
+uvx helmrelease-verifier verify -o pytest-report.html
+```
+
 Run tests:
 
 ```bash
@@ -107,11 +140,12 @@ uv run pytest --html=pytest-report.html --self-contained-html
 
 Ready-to-copy examples:
 
-- GitHub Actions: `examples/github-actions/verify-helmreleases.yml`
-- Azure DevOps Pipelines: `examples/azure-pipelines/verify-helmreleases.yml`
+- GitHub Actions (discovery mode via cron): `examples/github-actions/verify-helmreleases.yml`
+- Azure DevOps (post-push verification): `examples/azure-pipelines/verify-helmreleases.yml`
 
-Both examples publish the dynamic pytest HTML report as build artifact and fail the job when one or more HelmReleases fail verification.
-Both examples intentionally use `uv` for consistent developer and CI behavior; PyPI publishing is handled by the release workflow.
+Both examples are intentionally minimal and avoid dynamic shell command construction.
+Both examples use `pipx` for an agent-friendly consumer run path.
+PyPI publishing is handled by the release workflow.
 
 Repository workflows:
 

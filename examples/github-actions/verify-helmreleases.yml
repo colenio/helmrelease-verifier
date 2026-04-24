@@ -1,16 +1,9 @@
-name: Verify HelmReleases (Example)
+name: Verify HelmReleases (Discovery Cron Example)
 
 on:
+  schedule:
+    - cron: "0 6 * * *"
   workflow_dispatch:
-    inputs:
-      namespaceRegex:
-        description: Namespace regex filter
-        required: false
-        default: ""
-      releaseRegex:
-        description: Release regex filter
-        required: false
-        default: ""
 
 jobs:
   verify:
@@ -26,15 +19,9 @@ jobs:
         env:
           KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG_CONTENT }}
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v4
-
-      - name: Verify HelmReleases (discovery mode)
+      - name: Verify HelmReleases (all targets)
         run: |
-          uv run hrv verify -A \
-            -n "${{ github.event.inputs.namespaceRegex || '' }}" \
-            -r "${{ github.event.inputs.releaseRegex || '' }}" \
-            -w 0 -P 4 \
+          pipx run helmrelease-verifier verify -A -w 0 -P 4 \
             -o pytest-report-dynamic.html \
             -o results-dynamic.xml
 

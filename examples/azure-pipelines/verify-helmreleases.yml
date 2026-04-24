@@ -1,21 +1,10 @@
-parameters:
-  - name: namespaceRegex
-    type: string
-    default: ""
-  - name: releaseRegex
-    type: string
-    default: ""
-  - name: parallel
-    type: number
-    default: 4
+trigger:
+  - main
+
+pr: none
 
 steps:
   - checkout: self
-
-  - script: |
-      curl -LsSf https://astral.sh/uv/install.sh | sh
-      echo "##vso[task.prependpath]$HOME/.cargo/bin"
-    displayName: Install uv
 
   - script: |
       mkdir -p ~/.kube
@@ -23,27 +12,23 @@ steps:
     displayName: Configure kube context
 
   - script: |
-      cd .
-      uv run hrv verify -A \
-        -n "${{ parameters.namespaceRegex }}" \
-        -r "${{ parameters.releaseRegex }}" \
-        -w 0 -P ${{ parameters.parallel }} \
-        -o pytest-report-dynamic.html \
-        -o results-dynamic.xml
-    displayName: Verify HelmReleases (dynamic pytest)
+      test -n "$(HELM_NAMESPACE)" && test -n "$(HELM_RELEASE)"
+    displayName: Validate required variables
 
-  - task: PublishPipelineArtifact@1
-    displayName: Publish HTML report
-    condition: always()
-    inputs:
-      targetPath: pytest-report-dynamic.html
-      artifact: helmrelease-verifier-html
+  - script: |
+      cd .
+      pipx run helmrelease-verifier verify \
+        -n "$(HELM_NAMESPACE)" \
+        -r "$(HELM_RELEASE)" \
+        -e "$(EXPECTED_VERSION)" \
+        -o results-post-push.xml
+    displayName: Verify HelmRelease (post-push)
 
   - task: PublishPipelineArtifact@1
     displayName: Publish JUnit report
     condition: always()
     inputs:
-      targetPath: results-dynamic.xml
+      targetPath: results-post-push.xml
       artifact: helmrelease-verifier-junit
 
   - task: PublishTestResults@2
@@ -51,5 +36,5 @@ steps:
     condition: always()
     inputs:
       testResultsFormat: JUnit
-      testResultsFiles: results-dynamic.xml
+      testResultsFiles: results-post-push.xml
       failTaskOnFailedTests: true

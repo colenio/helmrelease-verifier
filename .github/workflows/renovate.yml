@@ -1,0 +1,40 @@
+name: Renovate
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run mode (off, lookup, full)
+        required: false
+        default: "off"
+        type: choice
+        options:
+          - off
+          - lookup
+          - full
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Renovate
+        if: github.event_name != 'workflow_dispatch' || inputs.dry_run == 'off'
+        uses: renovatebot/github-action@v46.1.6
+        with:
+          configurationFile: .github/renovate.json
+          token: ${{ secrets.RENOVATE_TOKEN || github.token }}
+
+      - name: Run Renovate (dry run)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run != 'off'
+        uses: renovatebot/github-action@v46.1.6
+        with:
+          configurationFile: .github/renovate.json
+          token: ${{ secrets.RENOVATE_TOKEN || github.token }}
+          dryRun: ${{ inputs.dry_run }}
